@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Train Plus — Training Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#00b8a0;--teal-dark:#009e8a;--teal-light:#e6f7f5;--teal-mid:rgba(0,184,160,0.12);
+  --bg:#f5f6fa;--white:#fff;
+  --text:#1a1d23;--text2:#6b7280;--text3:#9ca3af;
+  --border:#e5e7eb;--border2:#d1d5db;
+  --red:#ef4444;--red-light:#fef2f2;--red-border:#fecaca;
+  --green:#10b981;--green-light:#ecfdf5;
+  --blue:#3b82f6;--blue-light:#eff6ff;
+  --purple:#8b5cf6;--purple-light:#f5f3ff;
+  --amber:#f59e0b;
+  --row-hover:#f9fafb;
+  --fn:'Inter',system-ui,sans-serif;
+  --r:10px;--rs:6px;
+}
+*{font-family:var(--fn)}
+body{background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ─── TOP BAR ─── */
+.topbar{height:58px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;z-index:40}
+.tb-left{display:flex;align-items:center;gap:10px;flex:1}
+.pill-red{display:flex;align-items:center;gap:8px;border:1.5px solid var(--red-border);background:var(--red-light);border-radius:99px;padding:7px 14px;font-size:12.5px;font-weight:500;color:var(--red);cursor:pointer;white-space:nowrap}
+.pill-red svg{width:16px;height:16px;flex-shrink:0}
+.pill-gray{display:flex;align-items:center;gap:8px;border:1.5px solid var(--border);background:var(--white);border-radius:99px;padding:7px 14px;font-size:12.5px;font-weight:500;color:var(--text2);white-space:nowrap}
+.pill-gray svg{width:16px;height:16px}
+.tb-right{display:flex;align-items:center;gap:10px}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);transition:all .15s;position:relative}
+.icon-btn:hover{background:var(--bg)}
+.icon-btn svg{width:18px;height:18px}
+.nb-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid white}
+.user-chip{display:flex;align-items:center;gap:9px;cursor:pointer}
+.uav{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#1a1d23,#374151);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;position:relative;flex-shrink:0}
+.uav-dot{position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;background:var(--teal);border:2px solid white}
+.u-name{font-size:13px;font-weight:600}
+.u-role{font-size:11px;color:var(--text3);margin-top:1px}
+
+/* ─── BODY ─── */
+.body-wrap{display:flex;flex:1;overflow:hidden}
+
+/* ─── SIDEBAR ─── */
+.sidebar{width:76px;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px;flex-shrink:0;overflow:hidden;transition:width .22s}
+.sidebar.exp{width:230px;align-items:flex-start;padding:14px 10px}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:6px 8px;margin-bottom:10px;cursor:pointer;width:100%}
+.sb-logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--teal),#00d4b8);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-logo-icon svg{width:22px;height:22px;fill:white}
+.sb-logo-txt{font-size:15px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .2s}
+.sidebar.exp .sb-logo-txt{opacity:1}
+.sb-logo-sub{font-size:10px;color:var(--text3);white-space:nowrap;opacity:0;transition:opacity .2s;margin-top:1px}
+.sidebar.exp .sb-logo-sub{opacity:1}
+.sbi{width:48px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;color:var(--text3);flex-shrink:0}
+.sidebar.exp .sbi{width:100%;justify-content:flex-start;padding:0 10px;gap:10px}
+.sbi:hover{background:var(--teal-mid);color:var(--teal)}
+.sbi.active{background:var(--teal-mid);color:var(--teal)}
+.sbi svg{width:20px;height:20px;flex-shrink:0}
+.sbi-lbl{font-size:12.5px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .2s}
+.sidebar.exp .sbi-lbl{opacity:1}
+.sbi.active .sbi-lbl{font-weight:600}
+.sb-div{width:32px;height:1px;background:var(--border);margin:4px 0;flex-shrink:0}
+.sidebar.exp .sb-div{width:calc(100% - 16px);margin:4px 8px}
+.sb-bot{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center}
+.sidebar.exp .sb-bot{align-items:flex-start}
+.sb-help{width:48px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);transition:all .15s}
+.sidebar.exp .sb-help{width:100%;justify-content:flex-start;padding:0 10px;gap:10px}
+.sb-help:hover{background:var(--bg);color:var(--text2)}
+.sb-help svg{width:20px;height:20px}
+.sb-hlbl{font-size:12.5px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .2s}
+.sidebar.exp .sb-hlbl{opacity:1}
+
+/* ─── SUB SIDEBAR ─── */
+.sub-sb{width:210px;background:var(--white);border-right:1px solid var(--border);padding:16px 0;flex-shrink:0;display:flex;flex-direction:column}
+.sub-ttl{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;padding:0 16px;margin-bottom:10px}
+.sub-i{display:flex;align-items:center;gap:9px;padding:8px 16px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s;border-right:3px solid transparent}
+.sub-i:hover{background:var(--bg);color:var(--text)}
+.sub-i.active{background:var(--teal-light);color:var(--teal);border-right-color:var(--teal);font-weight:600}
+.sub-i svg{width:16px;height:16px;flex-shrink:0}
+.sub-cnt{margin-left:auto;background:var(--teal-mid);color:var(--teal);font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px}
+
+/* ─── MAIN ─── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* ─── LIST PAGE ─── */
+#page-list{display:flex;flex-direction:column;flex:1;overflow:hidden}
+.lh{padding:20px 28px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.lh-title{font-size:22px;font-weight:700}
+.add-btn{display:flex;align-items:center;gap:7px;background:var(--teal);color:white;border:none;border-radius:var(--r);padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;box-shadow:0 2px 8px rgba(0,184,160,0.28)}
+.add-btn:hover{background:var(--teal-dark);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,184,160,0.35)}
+.add-btn svg{width:16px;height:16px}
+.tw{flex:1;overflow-y:auto;padding:0 28px 20px}
+.search-row{display:flex;justify-content:flex-end;margin-bottom:14px}
+.si{position:relative}
+.si svg{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text3);pointer-events:none}
+.si input{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:8px 36px 8px 14px;font-size:13px;color:var(--text);outline:none;width:240px;transition:border-color .15s}
+.si input:focus{border-color:var(--teal)}
+.si input::placeholder{color:var(--text3)}
+.tc{background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead tr{border-bottom:1px solid var(--border)}
+th{padding:11px 16px;font-size:11.5px;font-weight:600;color:var(--text3);text-align:left;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;cursor:pointer;user-select:none}
+th .thi{display:flex;align-items:center;gap:5px}
+th svg{width:12px;height:12px;opacity:.4}
+td{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{cursor:pointer;transition:background .1s}
+tbody tr:hover td{background:var(--row-hover)}
+.col-id{font-weight:600;font-family:'Courier New',monospace;font-size:12.5px}
+.col-title{font-weight:500;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ucell{display:flex;align-items:center;gap:9px}
+.uav-sm{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;flex-shrink:0}
+.un{font-size:12.5px;font-weight:500;line-height:1.3}
+.uh{font-size:11px;color:var(--text3)}
+.bdg{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.bdg-yellow{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.bdg-green{background:var(--green-light);color:#065f46;border-color:#a7f3d0}
+.bdg-blue{background:var(--blue-light);color:#1e40af;border-color:#bfdbfe}
+.bdg-red{background:var(--red-light);color:#991b1b;border-color:var(--red-border)}
+.bdg-purple{background:var(--purple-light);color:#5b21b6;border-color:#ddd6fe}
+.bdg-teal{background:var(--teal-light);color:#065f60;border-color:#99f6e4}
+.bdg-gray{background:#f3f4f6;color:#374151;border-color:#e5e7eb}
+.ract{display:flex;align-items:center;gap:3px}
+.rab{width:30px;height:30px;border-radius:6px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all .15s}
+.rab:hover{background:var(--bg);color:var(--text2)}
+.rab svg{width:15px;height:15px}
+.more{font-size:18px;line-height:1}
+.pagi{display:flex;align-items:center;gap:6px;padding:14px 28px;border-top:1px solid var(--border);background:var(--white);flex-shrink:0}
+.pp{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text2);margin-right:auto}
+.pp select{border:1.5px solid var(--border);border-radius:var(--rs);background:var(--white);padding:5px 8px;font-size:12.5px;color:var(--text2);outline:none;cursor:pointer}
+.pbtn{width:34px;height:34px;border-radius:var(--rs);border:1.5px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all .15s}
+.pbtn:hover:not(:disabled){background:var(--bg);color:var(--text)}
+.pbtn.cur{background:var(--teal);border-color:var(--teal);color:white;font-weight:700}
+.pbtn:disabled{opacity:.35;cursor:default}
+.pbtn svg{width:14px;height:14px}
+
+/* ─── ADD PAGE ─── */
+#page-add{display:none;flex-direction:column;flex:1;overflow:hidden}
+#page-add.on{display:flex}
+
+/* breadcrumb */
+.breadcrumb{padding:14px 28px 0;display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text3);flex-shrink:0}
+.breadcrumb a{color:var(--text2);cursor:pointer;text-decoration:none;font-weight:500}
+.breadcrumb a:hover{color:var(--teal)}
+.bc-sep{color:var(--border2)}
+
+/* step header */
+.step-header{padding:16px 28px 14px;flex-shrink:0}
+.step-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.step-header-title{font-size:20px;font-weight:700}
+.step-header-sub{font-size:13px;color:var(--text2);margin-top:3px}
+
+/* stepper */
+.stepper{display:flex;align-items:center;gap:0}
+.st-item{display:flex;align-items:center;flex:1}
+.st-item:last-child{flex:0}
+.st-circle{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text3);background:var(--white);flex-shrink:0;transition:all .25s;position:relative;z-index:1}
+.st-circle.done{border-color:var(--teal);background:var(--teal);color:white}
+.st-circle.active{border-color:var(--teal);color:var(--teal);background:var(--white);box-shadow:0 0 0 4px rgba(0,184,160,0.12)}
+.st-label{font-size:11px;font-weight:600;color:var(--text3);margin-top:5px;white-space:nowrap;text-align:center}
+.st-label.active{color:var(--teal)}
+.st-label.done{color:var(--teal)}
+.st-wrap{display:flex;flex-direction:column;align-items:center}
+.st-line{flex:1;height:2px;background:var(--border);margin:0 6px;margin-bottom:18px;transition:background .25s;min-width:30px}
+.st-line.done{background:var(--teal)}
+
+/* form area */
+.add-body{flex:1;overflow-y:auto;padding:0 28px 20px;display:flex;gap:20px}
+.add-form{flex:1;min-width:0}
+.add-sidebar{width:280px;flex-shrink:0}
+
+/* cards */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.card-title svg{width:16px;height:16px;color:var(--teal)}
+.card-title .ct-num{width:22px;height:22px;border-radius:50%;background:var(--teal-mid);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+
+/* form els */
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.3px;text-transform:uppercase;margin-bottom:5px}
+.fl .req{color:var(--red)}
+.fi,.fsel,.fta{width:100%;border:1.5px solid var(--border);border-radius:var(--rs);padding:8px 12px;font-size:13px;color:var(--text);outline:none;transition:border-color .15s;background:var(--white)}
+.fi:focus,.fsel:focus,.fta:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,184,160,0.08)}
+.fsel option{color:var(--text)}
+.fta{resize:vertical;min-height:80px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+.fi-readonly{background:#f9fafb;color:var(--text3)}
+.fi-hint{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* type cards */
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px}
+.type-card{border:1.5px solid var(--border);border-radius:var(--r);padding:14px;cursor:pointer;transition:all .18s;text-align:center;background:var(--white)}
+.type-card:hover{border-color:var(--teal);background:var(--teal-light)}
+.type-card.sel{border-color:var(--teal);background:var(--teal-light)}
+.tc-icon{font-size:22px;margin-bottom:6px}
+.tc-name{font-size:12px;font-weight:600;color:var(--text)}
+.tc-sub{font-size:10.5px;color:var(--text3);margin-top:2px}
+
+/* roles grid */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.role-card{border:1.5px solid var(--border);border-radius:var(--r);padding:12px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:10px;background:var(--white)}
+.role-card:hover{border-color:var(--teal)}
+.role-card.sel{border-color:var(--teal);background:var(--teal-light)}
+.rc-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0}
+.rc-info{flex:1;min-width:0}
+.rc-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-dept{font-size:11px;color:var(--text3);margin-top:1px}
+.rc-check{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.role-card.sel .rc-check{background:var(--teal);border-color:var(--teal);color:white}
+.rc-check svg{width:9px;height:9px}
+
+/* content builder */
+.unit-blk{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);margin-bottom:10px;overflow:hidden;transition:all .2s}
+.unit-blk.drag-over{border-color:var(--teal);box-shadow:0 0 0 2px rgba(0,184,160,0.18)}
+.unit-blk.dragging{opacity:.5}
+.unit-hd{display:flex;align-items:center;gap:9px;padding:11px 14px;cursor:pointer;background:var(--white)}
+.unit-hd:hover{background:#fafafa}
+.dh{font-size:16px;color:var(--text3);cursor:grab;flex-shrink:0;padding:2px 4px;border-radius:4px}
+.dh:hover{color:var(--teal)}
+.dh:active{cursor:grabbing}
+.u-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.u-info{flex:1;min-width:0}
+.u-ttl{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.u-acts{display:flex;gap:4px}
+.u-act{width:28px;height:28px;border-radius:6px;border:none;background:none;cursor:pointer;color:var(--text3);transition:all .15s;display:flex;align-items:center;justify-content:center}
+.u-act:hover{background:var(--bg);color:var(--text2)}
+.u-act.del:hover{color:var(--red);background:var(--red-light)}
+.u-act svg{width:14px;height:14px}
+.u-chev{font-size:11px;color:var(--text3);transition:transform .2s;flex-shrink:0}
+.unit-blk.open .u-chev{transform:rotate(180deg)}
+.unit-body{display:none;border-top:1px solid var(--border);padding:16px}
+.unit-blk.open .unit-body{display:block}
+
+/* upload */
+.upzone{border:2px dashed var(--border2);border-radius:var(--r);padding:22px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:var(--white)}
+.upzone:hover,.upzone.dov{border-color:var(--teal);background:var(--teal-light)}
+.upzone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upz-icon{font-size:28px;margin-bottom:8px}
+.upz-lbl{font-size:13px;font-weight:600;color:var(--text2)}
+.upz-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.up-prev{display:none;background:var(--teal-light);border:1.5px solid rgba(0,184,160,0.25);border-radius:var(--r);padding:11px;margin-top:10px;align-items:center;gap:10px}
+.up-prev.on{display:flex}
+.up-icon{font-size:20px;flex-shrink:0}
+.up-inf{flex:1;min-width:0}
+.up-nm{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-sz{font-size:11px;color:var(--text3);margin-top:2px}
+.up-rm{background:none;border:none;cursor:pointer;color:var(--red);font-size:15px;flex-shrink:0}
+.progbar{height:3px;background:rgba(0,0,0,0.06);border-radius:99px;margin-top:8px;overflow:hidden}
+.progfill{height:100%;background:var(--teal);border-radius:99px;width:0;transition:width .6s}
+
+/* section quiz */
+.sq-area{background:#fff;border:1.5px solid #e5e7eb;border-radius:var(--r);padding:14px;margin-top:14px}
+.sq-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:0}
+.sq-ttl{font-size:12.5px;font-weight:700;color:var(--amber);display:flex;align-items:center;gap:6px}
+.sq-ttl svg{width:14px;height:14px}
+.sq-sw{width:34px;height:18px;border-radius:99px;border:none;cursor:pointer;background:var(--border2);position:relative;transition:background .18s;flex-shrink:0}
+.sq-sw.on{background:var(--teal)}
+.sq-sw::after{content:'';position:absolute;top:2.5px;right:2.5px;width:13px;height:13px;background:#fff;border-radius:50%;transition:transform .18s}
+.sq-sw.on::after{transform:translateX(-16px)}
+.sq-panel{margin-top:13px;display:none}
+.sq-q{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--rs);padding:12px;margin-bottom:8px}
+.sq-qh{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px}
+.sq-num{font-size:10.5px;font-weight:700;color:var(--amber);flex-shrink:0;margin-top:3px;min-width:20px}
+.sq-opts{display:flex;flex-direction:column;gap:5px}
+.sq-opt{display:flex;align-items:center;gap:8px}
+.sq-opt input[type=radio]{accent-color:var(--green);flex-shrink:0;width:14px;height:14px;cursor:pointer}
+.sq-ofi{flex:1;border:1.5px solid var(--border);border-radius:var(--rs);padding:6px 10px;font-size:12.5px;color:var(--text);outline:none;transition:border-color .15s;background:var(--white)}
+.sq-ofi:focus{border-color:var(--teal)}
+.sq-ofi.correct{border-color:var(--green);background:var(--green-light)}
+.sq-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:12px;padding:3px 5px;border-radius:4px}
+.sq-del:hover{color:var(--red)}
+.add-opt-btn{background:none;border:1.5px dashed var(--border2);border-radius:var(--rs);padding:4px 12px;font-size:11.5px;color:var(--text3);cursor:pointer;transition:all .15s;margin-top:5px}
+.add-opt-btn:hover{border-color:var(--teal);color:var(--teal)}
+.add-q-btn{width:100%;background:rgba(245,158,11,0.06);border:1.5px dashed rgba(245,158,11,0.35);border-radius:var(--r);padding:8px;font-size:12.5px;color:var(--amber);cursor:pointer;transition:all .15s;margin-top:8px;text-align:center}
+.add-q-btn:hover{background:rgba(245,158,11,0.12)}
+.add-q-btn.final{border-color:rgba(239,68,68,0.3);color:var(--red);background:rgba(239,68,68,0.04)}
+.add-q-btn.final:hover{background:rgba(239,68,68,0.09)}
+.add-unit-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.aub{background:var(--white);border:1.5px dashed var(--border2);border-radius:var(--r);padding:8px 16px;font-size:12.5px;color:var(--text2);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px}
+.aub:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-light)}
+
+/* sidebar widgets */
+.sw-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.sw-ttl{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.prev-card-inner{background:var(--bg);border-radius:var(--rs);padding:14px}
+.pci-ico{font-size:28px;margin-bottom:7px}
+.pci-ttl{font-size:14px;font-weight:700;margin-bottom:3px}
+.pci-sub{font-size:11.5px;color:var(--text2)}
+.pci-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.pbdg{padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:600}
+.pbdg-teal{background:var(--teal-light);color:var(--teal-dark)}
+.pbdg-blue{background:var(--blue-light);color:#1e40af}
+.pbdg-gray{background:#f3f4f6;color:#374151}
+.pbar{background:rgba(0,0,0,0.06);border-radius:99px;height:3px;margin-top:12px;overflow:hidden}
+.pfill{height:100%;border-radius:99px;background:var(--teal);width:0}
+.imp-row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--border)}
+.imp-row:last-child{border-bottom:none}
+.imp-l{color:var(--text2)}
+.imp-v{font-weight:700}
+.outline-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.outline-item:last-child{border-bottom:none}
+.oi-num{font-size:11px;color:var(--text3);width:18px;flex-shrink:0;text-align:center}
+.oi-name{color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oi-b{font-size:10px;padding:1px 6px;border-radius:99px;font-weight:600;flex-shrink:0}
+.ob-v{background:rgba(59,130,246,0.1);color:#1e40af}
+.ob-r{background:rgba(139,92,246,0.1);color:#5b21b6}
+.ob-q{background:rgba(245,158,11,0.1);color:#92400e}
+.ob-f{background:rgba(239,68,68,0.1);color:#991b1b}
+
+/* bottom nav */
+.add-footer{background:var(--white);border-top:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.step-lbl{font-size:12.5px;color:var(--text3)}
+.btn-row{display:flex;gap:9px}
+.btn-back{padding:9px 20px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--white);font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .15s}
+.btn-back:hover{background:var(--bg)}
+.btn-next{display:flex;align-items:center;gap:7px;padding:9px 22px;border-radius:var(--r);border:none;background:var(--teal);font-size:13px;font-weight:600;color:white;cursor:pointer;transition:all .15s;box-shadow:0 2px 8px rgba(0,184,160,0.25)}
+.btn-next:hover{background:var(--teal-dark);box-shadow:0 4px 14px rgba(0,184,160,0.35)}
+.btn-next svg{width:15px;height:15px}
+
+/* success */
+.success-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:40px}
+.success-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:48px;max-width:520px;width:100%;text-align:center}
+.sc-icon{width:72px;height:72px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.sc-icon svg{width:36px;height:36px;color:var(--green)}
+.sc-title{font-size:22px;font-weight:700;margin-bottom:8px}
+.sc-sub{font-size:13.5px;color:var(--text2);line-height:1.7;margin-bottom:24px}
+.sc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px}
+.sc-stat{background:var(--bg);border-radius:var(--r);padding:12px}
+.sc-v{font-size:20px;font-weight:700;color:var(--teal)}
+.sc-l{font-size:11px;color:var(--text3);margin-top:3px}
+.sc-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-outline{padding:9px 20px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--white);font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .15s}
+.btn-outline:hover{background:var(--bg)}
+
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--text);color:white;border-radius:var(--r);padding:10px 22px;font-size:13px;font-weight:500;z-index:999;transition:transform .28s;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,0.22)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+
+/* switch */
+.sw-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)}
+.sw-row:last-child{border-bottom:none}
+.sw-lbl{font-size:13px;color:var(--text2)}
+.sw{width:34px;height:18px;border-radius:99px;border:none;cursor:pointer;background:var(--border2);position:relative;transition:background .18s;flex-shrink:0}
+.sw.on{background:var(--teal)}
+.sw::after{content:'';position:absolute;top:2.5px;right:2.5px;width:13px;height:13px;background:#fff;border-radius:50%;transition:transform .18s}
+.sw.on::after{transform:translateX(-16px)}
+
+/* info box */
+.info-box{background:var(--teal-light);border:1px solid rgba(0,184,160,0.2);border-radius:var(--rs);padding:10px 14px;font-size:12.5px;color:var(--teal-dark);margin-bottom:14px;line-height:1.7}
+.warn-box{background:#fffbeb;border:1px solid #fde68a;border-radius:var(--rs);padding:10px 14px;font-size:12.5px;color:#92400e;margin-bottom:14px;line-height:1.7}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="tb-left">
+    <div class="pill-red" onclick="toast2('📋 1 unread awareness notification')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      You Have 1 Unread Awareness
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#f97316"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+    </div>
+    <div class="pill-gray">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      There Is 0 Incident Active
+    </div>
+  </div>
+  <div class="tb-right">
+    <div class="icon-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+    </div>
+    <div class="icon-btn" onclick="toast2('🔔 No new notifications')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div class="nb-dot"></div>
+    </div>
+    <div class="user-chip">
+      <div class="uav">EL<div class="uav-dot"></div></div>
+      <div><div class="u-name">EL Zaid Hadi</div><div class="u-role">Safety Engineer</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="body-wrap">
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar" onclick="toggleSB(event)">
+  <div class="sb-logo">
+    <div class="sb-logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+    <div><div class="sb-logo-txt">TRAIN PLUS</div><div class="sb-logo-sub">Training Management</div></div>
+  </div>
+  <div class="sbi" onclick="toast2('Dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="sbi-lbl">Dashboard</span></div>
+  <div class="sbi active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span class="sbi-lbl">Training</span></div>
+  <div class="sbi" onclick="toast2('Awareness')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="sbi-lbl">Awareness</span></div>
+  <div class="sb-div"></div>
+  <div class="sbi" onclick="toast2('Incidents')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="sbi-lbl">Incidents</span></div>
+  <div class="sbi" onclick="toast2('Reports')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span class="sbi-lbl">Reports</span></div>
+  <div class="sbi" onclick="toast2('Employees')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="sbi-lbl">Employees</span></div>
+  <div class="sb-bot"><div class="sb-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="sb-hlbl">Help</span></div></div>
+</div>
+
+<!-- SUB SIDEBAR -->
+<div class="sub-sb">
+  <div class="sub-ttl">Training</div>
+  <div class="sub-i active" onclick="showList()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    Training List <span class="sub-cnt" id="sub-cnt">9</span>
+  </div>
+  <div class="sub-i" onclick="toast2('Schedule coming soon')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Schedule
+  </div>
+  <div class="sub-i" onclick="toast2('Reports coming soon')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Reports
+  </div>
+  <div class="sub-i" onclick="toast2('Certificates coming soon')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+    Certificates
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+<!-- ═══ LIST PAGE ═══ -->
+<div id="page-list">
+  <div class="lh">
+    <div class="lh-title">Training List</div>
+    <button class="add-btn" onclick="showAdd()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Training Request
+    </button>
+  </div>
+  <div class="tw">
+    <div class="search-row">
+      <div class="si">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="Search" oninput="filterTable(this.value)">
+      </div>
+    </div>
+    <div class="tc">
+      <table id="main-table">
+        <thead><tr>
+          <th><div class="thi">Training ID<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></div></th>
+          <th><div class="thi">Training Title<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></div></th>
+          <th><div class="thi">Type<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></div></th>
+          <th><div class="thi">Mode<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></div></th>
+          <th><div class="thi">Department<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></div></th>
+          <th><div class="thi">Requested By<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></div></th>
+          <th><div class="thi">Date of Request<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></div></th>
+          <th><div class="thi">Status<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></div></th>
+          <th></th>
+        </tr></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="pagi">
+    <div class="pp"><select onchange="perPageChange(this.value)"><option value="10">10 / page</option><option value="20" selected>20 / page</option><option value="50">50 / page</option></select></div>
+    <button class="pbtn" id="prev-btn" onclick="changePage(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15,18 9,12 15,6"/></svg></button>
+    <div id="page-nums"></div>
+    <button class="pbtn" id="next-btn" onclick="changePage(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9,18 15,12 9,6"/></svg></button>
+  </div>
+</div>
+
+<!-- ═══ ADD PAGE ═══ -->
+<div id="page-add">
+  <!-- breadcrumb -->
+  <div class="breadcrumb">
+    <a onclick="showList()">Training List</a>
+    <span class="bc-sep">/</span>
+    <span>Add Training Request</span>
+  </div>
+
+  <!-- step header -->
+  <div class="step-header">
+    <div class="step-header-top">
+      <div>
+        <div class="step-header-title" id="sh-title">Step 1 — Basic Information</div>
+        <div class="step-header-sub" id="sh-sub">Enter the training course details and settings</div>
+      </div>
+    </div>
+    <!-- stepper -->
+    <div class="stepper">
+      <div class="st-item">
+        <div class="st-wrap"><div class="st-circle active" id="sc1">1</div><div class="st-label active" id="sl1">Information</div></div>
+      </div>
+      <div class="st-line" id="sln1"></div>
+      <div class="st-item">
+        <div class="st-wrap"><div class="st-circle" id="sc2">2</div><div class="st-label" id="sl2">Content</div></div>
+      </div>
+      <div class="st-line" id="sln2"></div>
+      <div class="st-item">
+        <div class="st-wrap"><div class="st-circle" id="sc3">3</div><div class="st-label" id="sl3">Prerequisites</div></div>
+      </div>
+      <div class="st-line" id="sln3"></div>
+      <div class="st-item">
+        <div class="st-wrap"><div class="st-circle" id="sc4">4</div><div class="st-label" id="sl4">Review</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- body -->
+  <div class="add-body" id="add-body">
+    <!-- STEP 1 -->
+    <div class="add-form" id="step1">
+      <div class="card">
+        <div class="card-title"><div class="ct-num">1</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>Basic Information</div>
+        <div class="f2">
+          <div class="fg"><label class="fl">Training Title <span class="req">*</span></label><input class="fi" id="f-title" placeholder="e.g. Fire Safety & Emergency Response" oninput="livePreview()"></div>
+          <div class="fg"><label class="fl">Training ID</label><input class="fi fi-readonly" value="TRN-10430" readonly><div class="fi-hint">Auto-generated by the system</div></div>
+        </div>
+        <div class="fg"><label class="fl">Description <span class="req">*</span></label><textarea class="fta" id="f-desc" placeholder="Describe the training objectives, scope, and expected outcomes..." oninput="livePreview()"></textarea></div>
+        <div class="fg">
+          <label class="fl">Training Type</label>
+          <div class="type-grid">
+            <div class="type-card sel" onclick="selType(this,'Mandatory')"><div class="tc-icon">🔴</div><div class="tc-name">Mandatory</div><div class="tc-sub">Required for all</div></div>
+            <div class="type-card" onclick="selType(this,'Optional')"><div class="tc-icon">🟡</div><div class="tc-name">Optional</div><div class="tc-sub">Voluntary</div></div>
+            <div class="type-card" onclick="selType(this,'Refresher')"><div class="tc-icon">🔄</div><div class="tc-name">Refresher</div><div class="tc-sub">Re-certification</div></div>
+            <div class="type-card" onclick="selType(this,'Onboarding')"><div class="tc-icon">🟢</div><div class="tc-name">Onboarding</div><div class="tc-sub">New employees</div></div>
+            <div class="type-card" onclick="selType(this,'Compliance')"><div class="tc-icon">🔵</div><div class="tc-name">Compliance</div><div class="tc-sub">Regulatory</div></div>
+            <div class="type-card" onclick="selType(this,'Technical')"><div class="tc-icon">⚙️</div><div class="tc-name">Technical</div><div class="tc-sub">Skills-based</div></div>
+          </div>
+        </div>
+        <div class="f3">
+          <div class="fg"><label class="fl">Delivery Mode</label><select class="fsel" id="f-mode" onchange="livePreview()"><option>Online</option><option>In-Person</option><option>Hybrid</option><option>E-Learning</option></select></div>
+          <div class="fg"><label class="fl">Duration (Hours)</label><input class="fi" type="number" id="f-hours" value="8" min="1" oninput="livePreview();calcImpact()"></div>
+          <div class="fg"><label class="fl">Pass Score %</label><input class="fi" type="number" id="f-pass" value="70" min="50" max="100"></div>
+        </div>
+        <div class="f2">
+          <div class="fg"><label class="fl">Start Date</label><input class="fi" type="date" id="f-start"></div>
+          <div class="fg"><label class="fl">End Date</label><input class="fi" type="date" id="f-end"></div>
+        </div>
+        <div class="sw-row"><span class="sw-lbl">🏅 Auto-issue certificate upon passing</span><button class="sw on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="sw-row"><span class="sw-lbl">🔔 Send weekly reminders to incomplete participants</span><button class="sw on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="sw-row"><span class="sw-lbl">🔒 Sequential order (units must be completed in order)</span><button class="sw" onclick="this.classList.toggle('on')"></button></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="ct-num">2</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Target Roles & Departments</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6">Select which job roles this training applies to. Choose between Mandatory or Recommended for each.</p>
+        <div class="role-grid" id="role-grid"></div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="add-form" id="step2" style="display:none">
+      <div class="card">
+        <div class="card-title"><div class="ct-num">1</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Course Content Builder</div>
+        <div class="info-box">🔀 Drag <b>⠿</b> to reorder units — each unit can have its own section quiz, separate from the final exam</div>
+        <div id="content-builder"></div>
+        <div class="add-unit-row">
+          <button class="aub" onclick="addUnit('video')">📹 Add Video</button>
+          <button class="aub" onclick="addUnit('read')">📖 Add Reading</button>
+          <button class="aub" onclick="addUnit('file')">📎 Add File</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="ct-num">2</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>🎯 Final Exam</div>
+        <div class="warn-box">⚠️ Final exam is unlocked only after all content units are completed</div>
+        <div class="f2">
+          <div class="fg"><label class="fl">Number of Questions</label><input class="fi" type="number" value="20" min="5"></div>
+          <div class="fg"><label class="fl">Time Limit (minutes)</label><input class="fi" type="number" value="45"></div>
+        </div>
+        <div class="f2">
+          <div class="fg"><label class="fl">Retake Attempts</label><select class="fsel"><option>1 attempt only</option><option selected>3 attempts</option><option>Unlimited</option></select></div>
+          <div class="fg"><label class="fl">Question Order</label><select class="fsel"><option>Fixed</option><option selected>Randomized</option></select></div>
+        </div>
+        <div class="sq-questions" id="fq-list"></div>
+        <button class="add-q-btn final" onclick="addQ('fq-list')">+ Add Question to Final Exam</button>
+        <div style="margin-top:12px">
+          <div class="sw-row"><span class="sw-lbl">📊 Show result immediately after submission</span><button class="sw on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="sw-row"><span class="sw-lbl">🔍 Show correct answers after completion</span><button class="sw" onclick="this.classList.toggle('on')"></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="add-form" id="step3" style="display:none">
+      <div class="card">
+        <div class="card-title"><div class="ct-num">1</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,11 12,14 22,4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Prerequisites</div>
+        <div class="info-box">Participants cannot start this training until these courses are completed</div>
+        <div class="fg"><label class="fl">Required courses before this training</label><select class="fsel" multiple style="height:100px"><option>Fire Safety Basics — TRN-10001</option><option selected>HSE Induction — TRN-10004</option><option>Emergency Procedures — TRN-10006</option><option>PPE Awareness — TRN-10009</option></select></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="ct-num">2</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7,23 3,19 7,15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Learning Path — Recommended Next Courses</div>
+        <div style="background:var(--green-light);border:1px solid #a7f3d0;border-radius:var(--rs);padding:10px 14px;font-size:12.5px;color:#065f46;margin-bottom:14px;line-height:1.7">✅ These courses will appear as "Next Step" for the participant after completion</div>
+        <div class="fg"><label class="fl">Recommended follow-up courses</label><select class="fsel" multiple style="height:100px"><option selected>Advanced Safety Management — TRN-10015</option><option selected>Incident Investigation — TRN-10018</option><option>Risk Assessment Mastery — TRN-10022</option></select></div>
+        <div class="fg"><label class="fl">Expected completion (days)</label><input class="fi" type="number" value="30"></div>
+        <div class="sw-row"><span class="sw-lbl">📅 Set a mandatory completion deadline</span><button class="sw" id="dl-sw" onclick="this.classList.toggle('on');toggleDL()"></button></div>
+        <div id="dl-field" style="display:none;margin-top:10px"><label class="fl">Deadline Date</label><input class="fi" type="date"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="ct-num">3</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Notifications & Reminders</div>
+        <div class="f2">
+          <div class="fg"><label class="fl">Launch notification</label><select class="fsel"><option>Immediately on publish</option><option>1 day after</option><option>Don't send</option></select></div>
+          <div class="fg"><label class="fl">Reminder frequency</label><select class="fsel"><option>Weekly</option><option selected>Bi-weekly</option><option>Monthly</option></select></div>
+        </div>
+        <div class="sw-row"><span class="sw-lbl">📧 Notify direct manager upon completion</span><button class="sw on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="sw-row"><span class="sw-lbl">⚠️ Alert HR if overdue by more than 14 days</span><button class="sw on" onclick="this.classList.toggle('on')"></button></div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="add-form" id="step4" style="display:none">
+      <div class="card">
+        <div class="card-title"><div class="ct-num">✓</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Review & Submit</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px">
+          <div style="background:var(--bg);border-radius:var(--r);padding:14px;text-align:center"><div style="font-size:20px;font-weight:700;color:var(--teal)" id="rv-roles">0</div><div style="font-size:11px;color:var(--text3);margin-top:3px">Target Roles</div></div>
+          <div style="background:var(--bg);border-radius:var(--r);padding:14px;text-align:center"><div style="font-size:20px;font-weight:700;color:var(--teal)" id="rv-hours">8</div><div style="font-size:11px;color:var(--text3);margin-top:3px">Training Hours</div></div>
+          <div style="background:var(--bg);border-radius:var(--r);padding:14px;text-align:center"><div style="font-size:20px;font-weight:700;color:var(--teal)" id="rv-units">0</div><div style="font-size:11px;color:var(--text3);margin-top:3px">Content Units</div></div>
+          <div style="background:var(--bg);border-radius:var(--r);padding:14px;text-align:center"><div style="font-size:20px;font-weight:700;color:var(--teal)" id="rv-emp">0</div><div style="font-size:11px;color:var(--text3);margin-top:3px">Participants</div></div>
+        </div>
+        <div style="background:var(--bg);border-radius:var(--r);padding:16px;margin-bottom:14px">
+          <div style="font-size:15px;font-weight:700;margin-bottom:6px" id="rv-title">—</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.7" id="rv-desc">—</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px" id="rv-badges"></div>
+        </div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--text2)">Training Type</span><span style="font-weight:600" id="rv-type">—</span></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--text2)">Delivery Mode</span><span style="font-weight:600" id="rv-mode">—</span></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--text2)">Pass Score</span><span style="font-weight:600" id="rv-pass">—</span></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 16px;font-size:13px"><span style="color:var(--text2)">Target Roles</span><span style="font-weight:600;font-size:12px;text-align:right;max-width:280px" id="rv-rolenames">—</span></div>
+        </div>
+        <div style="background:var(--green-light);border:1px solid #a7f3d0;border-radius:var(--r);padding:14px;font-size:13px;line-height:2;margin-bottom:16px">
+          ✅ Participants will be auto-enrolled based on their job role<br>
+          📧 They will receive a notification upon publishing<br>
+          📊 Progress will appear in reports immediately<br>
+          🏅 Digital certificate will be issued automatically upon passing
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="add-btn" style="flex:1;justify-content:center;padding:12px" onclick="submitTraining()">🚀 Publish Training Now</button>
+          <button style="padding:12px 20px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--white);font-size:13px;font-weight:600;color:var(--text2);cursor:pointer" onclick="toast2('💾 Saved as draft')">💾 Save as Draft</button>
+          <button style="padding:12px 20px;border-radius:var(--r);border:1.5px solid var(--red-border);background:var(--red-light);font-size:13px;font-weight:600;color:var(--red);cursor:pointer" onclick="showList()">✕ Discard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="add-sidebar">
+      <!-- preview card -->
+      <div class="sw-card">
+        <div class="sw-ttl">Training Card Preview</div>
+        <div class="prev-card-inner">
+          <div class="pci-ico">🎓</div>
+          <div class="pci-ttl" id="pv-title">Training Title</div>
+          <div class="pci-sub" id="pv-mode">Online · Intermediate</div>
+          <div class="pci-badges">
+            <span class="pbdg pbdg-teal" id="pv-type">Mandatory</span>
+            <span class="pbdg pbdg-blue" id="pv-hrs">8 hrs</span>
+            <span class="pbdg pbdg-gray">Pass: 70%</span>
+          </div>
+          <div class="pbar"><div class="pfill"></div></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:6px">0% complete · Not started</div>
+        </div>
+      </div>
+      <!-- impact -->
+      <div class="sw-card">
+        <div class="sw-ttl">Training Impact Estimate</div>
+        <div class="imp-row"><span class="imp-l">👥 Target participants</span><span class="imp-v" id="imp-emp" style="color:var(--teal)">0</span></div>
+        <div class="imp-row"><span class="imp-l">🔴 Mandatory for</span><span class="imp-v" id="imp-mand" style="color:var(--red)">0 roles</span></div>
+        <div class="imp-row"><span class="imp-l">🟡 Recommended for</span><span class="imp-v" id="imp-rec" style="color:var(--amber)">0 roles</span></div>
+        <div class="imp-row"><span class="imp-l">⏱ Total training hours</span><span class="imp-v" id="imp-hrs" style="color:var(--green)">0 hrs</span></div>
+      </div>
+      <!-- outline -->
+      <div class="sw-card" id="outline-card" style="display:none">
+        <div class="sw-ttl">📋 Content Outline</div>
+        <div id="content-outline"></div>
+      </div>
+      <!-- tips -->
+      <div class="sw-card" style="background:var(--teal-light);border-color:rgba(0,184,160,0.2)">
+        <div class="sw-ttl" style="color:var(--teal-dark)">💡 Tips</div>
+        <div style="font-size:12.5px;color:var(--teal-dark);line-height:2.1">
+          🔀 Drag ⠿ to reorder units<br>
+          🧩 Each unit has its own section quiz<br>
+          🎯 Final exam is separate & mandatory<br>
+          📹 Upload video directly from your device<br>
+          📖 Reading accepts text or PDF file
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- footer nav -->
+  <div class="add-footer">
+    <button class="btn-back" id="btn-back" onclick="prevStep()" style="display:none">← Back</button>
+    <div class="step-lbl" id="step-lbl">Step 1 of 4 — Basic Information</div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="showList()">Cancel</button>
+      <button class="btn-next" id="btn-next" onclick="nextStep()">
+        Next Step
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9,18 15,12 9,6"/></svg>
+      </button>
+    </div>
+  </div>
+</div><!-- /page-add -->
+
+</div><!-- /main -->
+</div><!-- /body-wrap -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ──────── DATA ──────── */
+const ROWS=[
+  {id:'TRN-10421',title:'Fire Safety & Emergency Response',type:'Mandatory',mode:'In-Person',dept:'Operations',by:'Olivia West',handle:'@olivia.west',date:'01/01/2026',status:'Risk Review',stat:'yellow'},
+  {id:'TRN-10422',title:'Hazardous Materials Handling',type:'Mandatory',mode:'E-Learning',dept:'Workshop',by:'James Carter',handle:'@j.carter',date:'03/01/2026',status:'Approved',stat:'green'},
+  {id:'TRN-10423',title:'Working at Heights',type:'Mandatory',mode:'In-Person',dept:'Maintenance',by:'Sarah Al-Ghamdi',handle:'@s.alghamdi',date:'05/01/2026',status:'In Progress',stat:'blue'},
+  {id:'TRN-10424',title:'First Aid & CPR Certification',type:'Refresher',mode:'Hybrid',dept:'HSE',by:'Mohammed Al-Zahrani',handle:'@m.alzahrani',date:'07/01/2026',status:'Completed',stat:'teal'},
+  {id:'TRN-10425',title:'Electrical Safety Awareness',type:'Compliance',mode:'Online',dept:'Engineering',by:'Fatima Al-Otaibi',handle:'@f.alotaibi',date:'09/01/2026',status:'Pending Review',stat:'purple'},
+  {id:'TRN-10426',title:'Personal Protective Equipment',type:'Onboarding',mode:'E-Learning',dept:'All Depts',by:'Ahmed Al-Shehri',handle:'@a.alshehri',date:'11/01/2026',status:'Approved',stat:'green'},
+  {id:'TRN-10427',title:'Confined Space Entry Procedures',type:'Mandatory',mode:'In-Person',dept:'Maintenance',by:'Khalid Al-Dosari',handle:'@k.aldosari',date:'13/01/2026',status:'Risk Review',stat:'yellow'},
+  {id:'TRN-10428',title:'Environmental Compliance Training',type:'Compliance',mode:'Online',dept:'Operations',by:'Nora Al-Qahtani',handle:'@n.alqahtani',date:'15/01/2026',status:'Rejected',stat:'red'},
+  {id:'TRN-10429',title:'Incident Investigation & Reporting',type:'Refresher',mode:'Hybrid',dept:'HSE',by:'Youssef Al-Hamdan',handle:'@y.alhamdan',date:'17/01/2026',status:'In Progress',stat:'blue'},
+];
+const ROLES_DATA=[
+  {id:'r1',name:'HSE Manager',dept:'Health, Safety & Environment',emp:5,col:'#00b8a0'},
+  {id:'r2',name:'Safety Engineer',dept:'Engineering',emp:8,col:'#3b82f6'},
+  {id:'r3',name:'Operations Supervisor',dept:'Operations',emp:12,col:'#8b5cf6'},
+  {id:'r4',name:'Maintenance Technician',dept:'Maintenance',emp:20,col:'#f59e0b'},
+  {id:'r5',name:'Site Inspector',dept:'Inspection',emp:7,col:'#ef4444'},
+  {id:'r6',name:'Project Manager',dept:'Projects',emp:6,col:'#10b981'},
+];
+const BADGE={yellow:'bdg-yellow',green:'bdg-green',blue:'bdg-blue',red:'bdg-red',purple:'bdg-purple',teal:'bdg-teal',gray:'bdg-gray'};
+const AVC=[['#00b8a0','#005f55'],['#3b82f6','#1e40af'],['#8b5cf6','#5b21b6'],['#f59e0b','#92400e'],['#ef4444','#991b1b'],['#10b981','#065f46']];
+
+let filtered=[...ROWS],curPage=1,perPage=20,idCounter=10430,currentStep=1;
+let selectedRoles={},selectedType='Mandatory',unitCounter=0,qCounter=0,optCounter=1000,dragSrc=null;
+
+const stepMeta=[
+  {title:'Step 1 — Basic Information',sub:'Enter the training course details, type, and target roles'},
+  {title:'Step 2 — Course Content',sub:'Build your training units, upload files, and add section quizzes'},
+  {title:'Step 3 — Prerequisites & Notifications',sub:'Set prerequisites, learning path, and notification rules'},
+  {title:'Step 4 — Review & Submit',sub:'Review all details before publishing the training'},
+];
+
+/* ──────── TABLE ──────── */
+function getInitials(n){return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+function getAVC(n){return AVC[n.charCodeAt(0)%AVC.length];}
+
+function renderTable(){
+  const tbody=document.getElementById('table-body');
+  const s=(curPage-1)*perPage,e=Math.min(s+perPage,filtered.length),sl=filtered.slice(s,e);
+  if(!sl.length){tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3)">No records found</td></tr>`;renderPagi();return;}
+  tbody.innerHTML=sl.map(r=>{
+    const [bg]=getAVC(r.by);
+    return `<tr onclick="toast2('📋 Opening: '+decodeURIComponent('${encodeURIComponent(r.title)}'))">
+      <td><span class="col-id">${r.id}</span></td>
+      <td><span class="col-title" title="${r.title}">${r.title}</span></td>
+      <td>${r.type}</td><td>${r.mode}</td><td>${r.dept}</td>
+      <td><div class="ucell"><div class="uav-sm" style="background:${bg}">${getInitials(r.by)}</div><div><div class="un">${r.by}</div><div class="uh">${r.handle}</div></div></div></td>
+      <td>${r.date}</td>
+      <td><span class="bdg ${BADGE[r.stat]}">${r.status}</span></td>
+      <td onclick="event.stopPropagation()"><div class="ract">
+        <button class="rab" title="View" onclick="toast2('👁 Viewing ${r.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="rab more" onclick="toast2('⚙ Options for ${r.id}')">⋯</button>
+      </div></td>
+    </tr>`}).join('');
+  renderPagi();
+}
+function renderPagi(){
+  const total=Math.ceil(filtered.length/perPage)||1,nums=document.getElementById('page-nums');
+  nums.innerHTML='';
+  for(let i=1;i<=total;i++){const b=document.createElement('button');b.className='pbtn'+(i===curPage?' cur':'');b.textContent=i;b.onclick=(p=>()=>{curPage=p;renderTable();})(i);nums.appendChild(b);}
+  document.getElementById('prev-btn').disabled=curPage===1;
+  document.getElementById('next-btn').disabled=curPage===total;
+}
+function changePage(d){curPage=Math.max(1,Math.min(curPage+d,Math.ceil(filtered.length/perPage)));renderTable();}
+function perPageChange(v){perPage=parseInt(v);curPage=1;renderTable();}
+function filterTable(q){const s=q.toLowerCase();filtered=ROWS.filter(r=>r.id.toLowerCase().includes(s)||r.title.toLowerCase().includes(s)||r.type.toLowerCase().includes(s)||r.dept.toLowerCase().includes(s)||r.by.toLowerCase().includes(s)||r.status.toLowerCase().includes(s));curPage=1;renderTable();}
+
+/* ──────── PAGE SWITCH ──────── */
+function showList(){
+  document.getElementById('page-list').style.display='flex';
+  document.getElementById('page-add').classList.remove('on');
+  document.querySelectorAll('.sub-i').forEach(i=>i.classList.remove('active'));
+  document.querySelector('.sub-i').classList.add('active');
+  renderTable();
+}
+function showAdd(){
+  document.getElementById('page-list').style.display='none';
+  document.getElementById('page-add').classList.add('on');
+  currentStep=1;renderStepUI();livePreview();calcImpact();
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('f-start').value=today;
+}
+
+/* ──────── STEP NAV ──────── */
+function nextStep(){
+  if(currentStep===1){const t=document.getElementById('f-title').value.trim();if(!t){toast2('⚠️ Please enter a training title');document.getElementById('f-title').focus();return;}}
+  if(currentStep<4){currentStep++;renderStepUI();}
+}
+function prevStep(){if(currentStep>1){currentStep--;renderStepUI();}}
+function renderStepUI(){
+  for(let i=1;i<=4;i++){
+    document.getElementById('step'+i).style.display=i===currentStep?'':'none';
+    const sc=document.getElementById('sc'+i),sl=document.getElementById('sl'+i);
+    sc.className='st-circle'+(i<currentStep?' done':i===currentStep?' active':'');
+    sl.className='st-label'+(i<currentStep?' done':i===currentStep?' active':'');
+    if(i<currentStep) sc.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="14" height="14"><polyline points="20,6 9,17 4,12"/></svg>';
+    else sc.textContent=i;
+    if(i<4) document.getElementById('sln'+i).className='st-line'+(i<currentStep?' done':'');
+  }
+  document.getElementById('btn-back').style.display=currentStep>1?'':'none';
+  document.getElementById('btn-next').style.display=currentStep===4?'none':'';
+  document.getElementById('step-lbl').textContent='Step '+currentStep+' of 4 — '+['Basic Information','Course Content','Prerequisites','Review & Submit'][currentStep-1];
+  document.getElementById('sh-title').textContent=stepMeta[currentStep-1].title;
+  document.getElementById('sh-sub').textContent=stepMeta[currentStep-1].sub;
+  if(currentStep===4) fillReview();
+  document.getElementById('add-body').scrollTop=0;
+}
+
+/* ──────── ROLES ──────── */
+function renderRoles(){
+  document.getElementById('role-grid').innerHTML=ROLES_DATA.map(r=>`
+    <div class="role-card" id="rc-${r.id}" onclick="toggleRole('${r.id}')">
+      <div class="rc-av" style="background:${r.col}">${getInitials(r.name)}</div>
+      <div class="rc-info"><div class="rc-name">${r.name}</div><div class="rc-dept">${r.dept} · ${r.emp} staff</div></div>
+      <div class="rc-check" id="rchk-${r.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="display:none;width:9px;height:9px"><polyline points="20,6 9,17 4,12"/></svg></div>
+    </div>`).join('');
+}
+function toggleRole(id){
+  const card=document.getElementById('rc-'+id),chk=document.getElementById('rchk-'+id),svg=chk.querySelector('svg');
+  if(selectedRoles[id]){delete selectedRoles[id];card.classList.remove('sel');chk.style.background='';chk.style.borderColor='';if(svg)svg.style.display='none';}
+  else{selectedRoles[id]={type:'mandatory'};card.classList.add('sel');chk.style.background='var(--teal)';chk.style.borderColor='var(--teal)';if(svg)svg.style.display='block';}
+  calcImpact();livePreview();
+}
+function selType(el,type){document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');selectedType=type;livePreview();}
+
+/* ──────── PREVIEW & IMPACT ──────── */
+function livePreview(){
+  const t=document.getElementById('f-title').value||'Training Title';
+  const hrs=document.getElementById('f-hours').value||8;
+  const mode=document.getElementById('f-mode').value||'Online';
+  document.getElementById('pv-title').textContent=t;
+  document.getElementById('pv-mode').textContent=mode+' · '+hrs+' hrs';
+  document.getElementById('pv-type').textContent=selectedType;
+  document.getElementById('pv-hrs').textContent=hrs+' hrs';
+}
+function calcImpact(){
+  const keys=Object.keys(selectedRoles);
+  const emp=keys.reduce((s,id)=>{const r=ROLES_DATA.find(x=>x.id===id);return s+(r?r.emp:0);},0);
+  const mand=keys.filter(id=>selectedRoles[id].type==='mandatory').length;
+  const hrs=parseInt(document.getElementById('f-hours').value)||0;
+  document.getElementById('imp-emp').textContent=emp;
+  document.getElementById('imp-mand').textContent=mand+' roles';
+  document.getElementById('imp-rec').textContent=(keys.length-mand)+' roles';
+  document.getElementById('imp-hrs').textContent=(emp*hrs).toLocaleString()+' hrs';
+  document.getElementById('rv-emp').textContent=emp;
+  document.getElementById('rv-roles').textContent=keys.length;
+  document.getElementById('rv-hours').textContent=hrs;
+}
+function fillReview(){
+  const t=document.getElementById('f-title').value||'—';
+  const desc=document.getElementById('f-desc').value||'No description provided.';
+  const hrs=document.getElementById('f-hours').value||8;
+  const mode=document.getElementById('f-mode').value;
+  const pass=document.getElementById('f-pass').value||70;
+  const keys=Object.keys(selectedRoles);
+  const rnames=keys.map(id=>{const r=ROLES_DATA.find(x=>x.id===id);return r?r.name:'';}).filter(Boolean).join(', ')||'—';
+  const units=document.querySelectorAll('#content-builder .unit-blk').length;
+  document.getElementById('rv-title').textContent=t;
+  document.getElementById('rv-desc').textContent=desc;
+  document.getElementById('rv-type').textContent=selectedType;
+  document.getElementById('rv-mode').textContent=mode;
+  document.getElementById('rv-pass').textContent=pass+'%';
+  document.getElementById('rv-rolenames').textContent=rnames;
+  document.getElementById('rv-units').textContent=units+1;
+  document.getElementById('rv-hours').textContent=hrs;
+  document.getElementById('rv-badges').innerHTML=`<span class="pbdg pbdg-teal">${selectedType}</span><span class="pbdg pbdg-blue">${mode}</span><span class="pbdg pbdg-gray">${hrs} hrs</span>`;
+}
+
+/* ──────── CONTENT BUILDER ──────── */
+const UCFG={video:{icon:'📹',label:'Video',col:'rgba(59,130,246,0.12)'},read:{icon:'📖',label:'Reading',col:'rgba(139,92,246,0.12)'},file:{icon:'📎',label:'File / Material',col:'rgba(245,158,11,0.12)'}};
+
+function addUnit(type){
+  const id='u'+(++unitCounter),cfg=UCFG[type];
+  const builder=document.getElementById('content-builder');
+  const div=document.createElement('div');
+  div.className='unit-blk open';div.id=id;div.draggable=true;
+  div.innerHTML=`
+    <div class="unit-hd" onclick="toggleUnit('${id}')">
+      <span class="dh" draggable="false">⠿</span>
+      <div class="u-ico" style="background:${cfg.col}">${cfg.icon}</div>
+      <div class="u-info"><div class="u-ttl" id="ut-${id}">${cfg.label}</div><div class="u-meta">No title yet</div></div>
+      <div class="u-acts"><button class="u-act del" onclick="event.stopPropagation();delUnit('${id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div>
+      <span class="u-chev">▾</span>
+    </div>
+    <div class="unit-body">${buildBody(type,id)}</div>`;
+  builder.appendChild(div);attachDrag(div);updateOutline();
+  toast2('✅ '+cfg.label+' added');
+}
+
+function buildBody(type,id){
+  const base=`<div class="fg"><label class="fl">Unit Title</label><input class="fi" placeholder="e.g. Chapter 1 — Key Concepts" oninput="setUnitTitle('${id}',this.value)"></div>`;
+  if(type==='video') return base+`
+    <div class="fg"><label class="fl">Video Description — what will participants learn?</label><textarea class="fta" placeholder="Describe the video content and learning objectives..." style="min-height:60px"></textarea></div>
+    <div class="fg"><label class="fl">Upload Video File</label>
+      <div class="upzone" id="uz-${id}" ondragover="uzOver(event,'${id}')" ondragleave="uzLeave('${id}')" ondrop="uzDrop(event,'${id}')">
+        <input type="file" accept="video/*" onchange="handleFile(this,'${id}')">
+        <div class="upz-icon">📹</div><div class="upz-lbl">Drag video here or click to browse</div><div class="upz-sub">MP4, MOV, AVI — up to 2 GB</div>
+      </div>
+      <div class="up-prev" id="up-${id}"><span class="up-icon">🎬</span><div class="up-inf"><div class="up-nm" id="upn-${id}">—</div><div class="up-sz" id="ups-${id}">—</div><div class="progbar" id="prog-${id}"><div class="progfill" id="pf-${id}"></div></div></div><button class="up-rm" onclick="rmFile('${id}')">✕</button></div>
+    </div>
+    <div class="f2">
+      <div class="fg"><label class="fl">Duration (minutes)</label><input class="fi" type="number" placeholder="15" min="1"></div>
+      <div class="fg"><label class="fl">Watch requirement</label><select class="fsel"><option selected>80% watched</option><option>Full video</option><option>Any portion</option></select></div>
+    </div>${sqHTML(id)}`;
+  if(type==='read') return base+`
+    <div class="fg"><label class="fl">Reading Content</label><textarea class="fta" placeholder="Paste or type reading content here..." style="min-height:130px"></textarea></div>
+    <div class="fg"><label class="fl">Or attach PDF / Word file</label>
+      <div class="upzone" id="uz-${id}" ondragover="uzOver(event,'${id}')" ondragleave="uzLeave('${id}')" ondrop="uzDrop(event,'${id}')">
+        <input type="file" accept=".pdf,.doc,.docx" onchange="handleFile(this,'${id}')">
+        <div class="upz-icon">📄</div><div class="upz-lbl">Drag PDF or Word file here</div><div class="upz-sub">PDF, DOC, DOCX — up to 50 MB</div>
+      </div>
+      <div class="up-prev" id="up-${id}"><span class="up-icon">📄</span><div class="up-inf"><div class="up-nm" id="upn-${id}">—</div><div class="up-sz" id="ups-${id}">—</div></div><button class="up-rm" onclick="rmFile('${id}')">✕</button></div>
+    </div>
+    <div class="fg"><label class="fl">Estimated reading time (minutes)</label><input class="fi" type="number" placeholder="10" min="1"></div>
+    ${sqHTML(id)}`;
+  return base+`
+    <div class="fg"><label class="fl">File Description</label><textarea class="fta" placeholder="Describe this file and how participants should use it..." style="min-height:60px"></textarea></div>
+    <div class="fg"><label class="fl">Upload File</label>
+      <div class="upzone" id="uz-${id}" ondragover="uzOver(event,'${id}')" ondragleave="uzLeave('${id}')" ondrop="uzDrop(event,'${id}')">
+        <input type="file" onchange="handleFile(this,'${id}')">
+        <div class="upz-icon">📎</div><div class="upz-lbl">Drag file here or click to browse</div><div class="upz-sub">Any file type — up to 200 MB</div>
+      </div>
+      <div class="up-prev" id="up-${id}"><span class="up-icon">📎</span><div class="up-inf"><div class="up-nm" id="upn-${id}">—</div><div class="up-sz" id="ups-${id}">—</div></div><button class="up-rm" onclick="rmFile('${id}')">✕</button></div>
+    </div>`;
+}
+
+function sqHTML(id){return `
+  <div class="sq-area">
+    <div class="sq-hd">
+      <div class="sq-ttl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Section Quiz <span style="font-size:11px;font-weight:400;color:var(--text3)">(separate from final exam)</span></div>
+      <button class="sq-sw" id="sq-sw-${id}" onclick="toggleSQ('${id}')"></button>
+    </div>
+    <div class="sq-panel" id="sq-p-${id}">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:10px;padding-top:10px">This quiz appears right after this unit. Results are visible to the manager but don't affect the final exam score.</div>
+      <div class="sq-questions" id="sqlist-${id}"></div>
+      <button class="add-q-btn" onclick="addQ('sqlist-${id}')">+ Add Question to This Section</button>
+    </div>
+  </div>`;}
+
+function toggleSQ(id){
+  const sw=document.getElementById('sq-sw-'+id);sw.classList.toggle('on');
+  const p=document.getElementById('sq-p-'+id);p.style.display=sw.classList.contains('on')?'block':'none';
+  if(sw.classList.contains('on')&&!document.querySelector('#sqlist-'+id+' .sq-q'))addQ('sqlist-'+id);
+  updateOutline();
+}
+
+/* QUESTIONS */
+function addQ(listId){
+  qCounter++;const qId='q'+qCounter;
+  const list=document.getElementById(listId);
+  const num=list.querySelectorAll('.sq-q').length+1;
+  const d=document.createElement('div');d.className='sq-q';d.id=qId;
+  d.innerHTML=`
+    <div class="sq-qh">
+      <span class="sq-num" id="qn-${qId}">Q${num}</span>
+      <div style="flex:1"><input class="fi" placeholder="Enter question text..." style="font-size:13px"></div>
+      <button class="sq-del" onclick="delQ('${qId}','${listId}')">✕</button>
+    </div>
+    <div class="sq-opts" id="opts-${qId}">
+      ${mkOpt(qId,'A',0)}${mkOpt(qId,'B',1)}${mkOpt(qId,'C',2)}
+    </div>
+    <button class="add-opt-btn" onclick="addOpt('${qId}')">+ Add option</button>
+    <div style="font-size:11px;color:var(--text3);margin-top:6px">☝ Click the radio button next to the correct answer</div>`;
+  list.appendChild(d);
+}
+function mkOpt(qId,ltr,idx){return `<div class="sq-opt" id="so-${qId}-${idx}"><input type="radio" name="cor-${qId}" value="${idx}" onchange="markCor('${qId}',${idx})"><input class="sq-ofi" placeholder="Option ${ltr}"><button class="sq-del" onclick="delOpt('so-${qId}-${idx}')">✕</button></div>`;}
+function addOpt(qId){optCounter++;const opts=document.getElementById('opts-'+qId);const ltrs=['A','B','C','D','E','F'];const ltr=ltrs[opts.children.length]||'?';const d=document.createElement('div');d.className='sq-opt';d.id='so-'+qId+'-'+optCounter;d.innerHTML=`<input type="radio" name="cor-${qId}" value="${optCounter}" onchange="markCor('${qId}',${optCounter})"><input class="sq-ofi" placeholder="Option ${ltr}"><button class="sq-del" onclick="delOpt('so-${qId}-${optCounter}')">✕</button>`;opts.appendChild(d);}
+function delOpt(id){const el=document.getElementById(id);if(el)el.remove();}
+function delQ(qId,listId){const el=document.getElementById(qId);if(el)el.remove();document.querySelectorAll('#'+listId+' .sq-num').forEach((e,i)=>e.textContent='Q'+(i+1));}
+function markCor(qId,idx){document.querySelectorAll('#opts-'+qId+' .sq-ofi').forEach(f=>f.classList.remove('correct'));const r=document.querySelector(`#opts-${qId} input[value="${idx}"]`);if(r)r.closest('.sq-opt').querySelector('.sq-ofi').classList.add('correct');}
+
+/* UNITS */
+function toggleUnit(id){document.getElementById(id).classList.toggle('open');}
+function setUnitTitle(id,val){const t=document.getElementById('ut-'+id);if(t)t.textContent=val||'Untitled unit';document.getElementById(id).querySelector('.u-meta').textContent=val||'No title yet';updateOutline();}
+function delUnit(id){const el=document.getElementById(id);if(el){el.style.opacity='0';el.style.transform='translateX(20px)';el.style.transition='all .2s';setTimeout(()=>{el.remove();updateOutline();},200);}toast2('🗑 Deleted');}
+
+/* DRAG REORDER */
+function attachDrag(el){
+  el.addEventListener('dragstart',e=>{dragSrc=el;el.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+  el.addEventListener('dragend',()=>{el.classList.remove('dragging');document.querySelectorAll('.unit-blk').forEach(b=>b.classList.remove('drag-over'));updateOutline();});
+  el.addEventListener('dragover',e=>{e.preventDefault();if(el!==dragSrc){document.querySelectorAll('.unit-blk').forEach(b=>b.classList.remove('drag-over'));el.classList.add('drag-over');}});
+  el.addEventListener('dragleave',()=>el.classList.remove('drag-over'));
+  el.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();el.classList.remove('drag-over');if(dragSrc&&dragSrc!==el){const all=[...document.getElementById('content-builder').children],fi=all.indexOf(dragSrc),ti=all.indexOf(el);if(fi<ti)el.after(dragSrc);else el.before(dragSrc);toast2('🔀 Reordered');updateOutline();}});
+}
+
+/* FILE UPLOAD */
+function handleFile(input,id){const file=input.files[0];if(file)showUpload(id,file);}
+function showUpload(id,file){
+  const prev=document.getElementById('up-'+id),nm=document.getElementById('upn-'+id),sz=document.getElementById('ups-'+id),uz=document.getElementById('uz-'+id);
+  if(!prev)return;
+  nm.textContent=file.name;sz.textContent=file.size?fmtB(file.size):'';
+  prev.classList.add('on');if(uz)uz.style.display='none';
+  const pf=document.getElementById('pf-'+id),pg=document.getElementById('prog-'+id);
+  if(pf&&pg){pg.style.display='block';pf.style.width='0';let w=0;const t=setInterval(()=>{w+=Math.random()*20+8;if(w>=100){w=100;clearInterval(t);setTimeout(()=>{pg.style.display='none';},500);}pf.style.width=w+'%';},130);}
+  toast2('📤 Uploading: '+file.name);
+}
+function rmFile(id){const p=document.getElementById('up-'+id),uz=document.getElementById('uz-'+id);if(p)p.classList.remove('on');if(uz){uz.style.display='';const inp=uz.querySelector('input[type=file]');if(inp)inp.value='';}}
+function fmtB(b){if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';return(b/1048576).toFixed(1)+' MB';}
+function uzOver(e,id){e.preventDefault();document.getElementById('uz-'+id).classList.add('dov');}
+function uzLeave(id){document.getElementById('uz-'+id).classList.remove('dov');}
+function uzDrop(e,id){e.preventDefault();document.getElementById('uz-'+id).classList.remove('dov');const file=e.dataTransfer.files[0];if(file)showUpload(id,file);}
+
+/* OUTLINE */
+function updateOutline(){
+  const units=[...document.querySelectorAll('#content-builder .unit-blk')];
+  const card=document.getElementById('outline-card'),ol=document.getElementById('content-outline');
+  document.getElementById('rv-units').textContent=units.length+1;
+  if(!units.length){card.style.display='none';return;}card.style.display='';
+  const iconMap={'📹':'ob-v','📖':'ob-r','📎':'ob-q'};
+  ol.innerHTML=units.map((u,i)=>{
+    const ico=u.querySelector('.u-ico'),ttl=u.querySelector('.u-ttl');
+    const ic=ico?ico.textContent.trim():'📄',nm=ttl?ttl.textContent:'Unit '+(i+1);
+    const sq=u.querySelector('.sq-sw.on');
+    return `<div class="outline-item"><span class="oi-num">${i+1}</span><span style="font-size:13px">${ic}</span><span class="oi-name">${nm}</span>${sq?'<span class="oi-b ob-q">Quiz</span>':''}</div>`;
+  }).join('')+`<div class="outline-item"><span class="oi-num">—</span><span style="font-size:13px">🎯</span><span class="oi-name">Final Exam</span><span class="oi-b ob-f">Final</span></div>`;
+}
+
+/* SUBMIT */
+function submitTraining(){
+  const title=document.getElementById('f-title').value.trim();
+  if(!title){toast2('⚠️ Training title is required');return;}
+  const newRow={id:'TRN-'+idCounter++,title,type:selectedType,mode:document.getElementById('f-mode').value,dept:'Operations',by:'EL Zaid Hadi',handle:'@el.zaid',date:new Date().toLocaleDateString('en-GB').replace(/\//g,'/'),status:'Pending Review',stat:'purple'};
+  ROWS.unshift(newRow);filtered=[...ROWS];
+  document.getElementById('sub-cnt').textContent=ROWS.length;
+  showList();
+  setTimeout(()=>toast2('✅ Training published successfully — participants have been notified!'),300);
+}
+
+/* MISC */
+function toggleDL(){const sw=document.getElementById('dl-sw');document.getElementById('dl-field').style.display=sw.classList.contains('on')?'block':'none';}
+function toggleSB(e){if(e.target.closest('.sbi')||e.target.closest('.sb-help'))return;document.getElementById('sidebar').classList.toggle('exp');}
+let toastTimer;
+function toast2(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),2800);}
+
+/* INIT */
+renderRoles();renderTable();
+const today=new Date().toISOString().split('T')[0];
+document.getElementById('f-start').value=today;
+</script>
+</body>
+</html>
